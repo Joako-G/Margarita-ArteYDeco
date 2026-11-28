@@ -9,6 +9,7 @@ import {
   isRefundPending,
   isPaidWithoutStock,
   PAYMENT_RECONCILIATION_DETAILS,
+  PAYMENT_STATUS_DETAILS,
 } from './admin-order-formatters.ts'
 import { formatAdminDate } from '../../../shared/utils/format-admin-date.ts'
 import { consultAdminPayment, getAdminPaymentConsultationFeedback } from './admin-payment-consultation.ts'
@@ -163,4 +164,10 @@ test('flags only pending Mercado Pago orders paid after the stock was released a
   assert.equal(isPaidWithoutStock({ ...base, status: 'confirmed' }), false)
   assert.equal(isPaidWithoutStock({ ...base, status: 'cancelled' }), false)
   assert.equal(isPaidWithoutStock({ ...base, paymentMethod: 'cash' }), false)
+})
+
+test('el admin nombra un pago devuelto en lugar de caer en otro estado', () => {
+  assert.equal(PAYMENT_STATUS_DETAILS.refunded.label, 'Pago devuelto')
+  assert.equal(PAYMENT_STATUS_DETAILS.refunded.variant, 'error')
+  assert.equal(PAYMENT_RECONCILIATION_DETAILS.reversed.label, 'Pago devuelto')
 })

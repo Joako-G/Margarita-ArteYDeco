@@ -22,6 +22,7 @@ export const PAYMENT_STATUS_DETAILS: Record<
 > = {
   paid: { label: 'Pago confirmado', variant: 'success' },
   pending: { label: 'Pago pendiente', variant: 'warning' },
+  refunded: { label: 'Pago devuelto', variant: 'error' },
   rejected: { label: 'Pago rechazado', variant: 'error' },
 }
 
@@ -36,6 +37,7 @@ export const PAYMENT_RECONCILIATION_DETAILS: Record<
   manual_review: { label: 'Revisión manual', variant: 'warning' },
   pending: { label: 'Conciliación pendiente', variant: 'neutral' },
   rejected: { label: 'Conciliación rechazada', variant: 'error' },
+  reversed: { label: 'Pago devuelto', variant: 'error' },
 }
 
 export const REFUND_PENDING_LABEL = 'Reembolso pendiente'

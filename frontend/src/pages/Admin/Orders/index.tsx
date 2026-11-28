@@ -36,6 +36,7 @@ const RECONCILIATION_STATUS_LABELS: Record<AdminPaymentReconciliationStatusType,
   manual_review: 'Revisión manual',
   pending: 'Pendiente',
   rejected: 'Rechazado',
+  reversed: 'Devuelto',
 }
 
 const RECONCILIATION_STATUS_VARIANTS: Record<
@@ -49,6 +50,7 @@ const RECONCILIATION_STATUS_VARIANTS: Record<
   manual_review: 'warning',
   pending: 'neutral',
   rejected: 'error',
+  reversed: 'error',
 }
 
 function formatReconciliationDate(value: string | null) {

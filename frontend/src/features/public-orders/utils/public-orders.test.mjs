@@ -254,3 +254,18 @@ test('conserva los contratos de seguridad sin modificar CSRF, rate limit o accio
   assert.match(turnstile, /consumer_withdrawal.*order_recovery/)
   assert.match(turnstile, /TURNSTILE_SITEVERIFY_URL/)
 })
+
+test('un pago devuelto nunca se muestra como pendiente', () => {
+  const reversed = getPublicPaymentStatusDetails('mercado_pago', 'reversed')
+  const refunded = getPublicPaymentStatusDetails('mercado_pago', 'refunded')
+
+  assert.notEqual(reversed.label, 'Pago pendiente')
+  assert.notEqual(refunded.label, 'Pago pendiente')
+  assert.equal(reversed.label, refunded.label)
+  assert.equal(reversed.variant, 'error')
+})
+
+test('un pago devuelto no ofrece continuar el pago', () => {
+  assert.equal(canResumePublicPayment('mercado_pago', 'reversed', true), false)
+  assert.equal(canResumePublicPayment('mercado_pago', 'refunded', true), false)
+})
