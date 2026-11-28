@@ -7,7 +7,7 @@ import {
 } from '../schemas/admin-orders.schema.js'
 import type {
   AdminOrderStatusType,
-  AdminPaymentStatusType,
+  AdminManualPaymentStatusType,
   IAdminOrderFilters,
   IAdminOrderItemRecord,
   IAdminOrderPage,
@@ -30,7 +30,7 @@ export interface IAdminOrderRepository {
   transition(
     orderId: string,
     status: AdminOrderStatusType,
-    paymentStatus: AdminPaymentStatusType,
+    paymentStatus: AdminManualPaymentStatusType,
     actorProfileId: string,
     expectedUpdatedAt: string,
   ): Promise<boolean>
@@ -309,7 +309,7 @@ export class AdminOrderRepository implements IAdminOrderRepository {
   public async transition(
     orderId: string,
     status: AdminOrderStatusType,
-    paymentStatus: AdminPaymentStatusType,
+    paymentStatus: AdminManualPaymentStatusType,
     actorProfileId: string,
     expectedUpdatedAt: string,
   ): Promise<boolean> {

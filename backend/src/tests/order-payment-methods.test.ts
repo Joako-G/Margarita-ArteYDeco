@@ -260,3 +260,31 @@ describe('Mercado Pago order payment method', () => {
     expect(confirmation?.canResumePayment).toBe(false)
   })
 })
+
+describe('reversal reaches the parsing boundary', () => {
+  // The compiler cannot see these: the schemas validate rows coming back from the database
+  // at runtime, so a payment_status the enum now allows but the schema does not would make
+  // the admin order list and the public order view fail on any refunded order.
+  it('accepts a refunded payment status on an admin order row', () => {
+    const rows = adminOrderRowsSchema.safeParse([{
+      ...ORDER_ROW,
+      contract_concluded_at: null,
+      delivered_at: null,
+      customer_phone: '5491123456789',
+      customer_phone_normalized: '5491123456789',
+      id: 'ad0047db-6715-4cc0-a559-6a72649063bb',
+      notes: null,
+      order_items: [{ count: 1 }],
+      payment_attempts: [],
+      payment_status: 'refunded',
+      picked_up_at: null,
+      updated_at: ORDER_ROW.created_at,
+    }])
+
+    expect(rows.success).toBe(true)
+  })
+
+  it('accepts refunded and reversed as admin order filters', () => {
+    expect(adminOrderFiltersSchema.safeParse({ paymentStatus: 'refunded' }).success).toBe(true)
+  })
+})

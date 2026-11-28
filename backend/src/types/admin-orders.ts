@@ -9,7 +9,10 @@ export type AdminOrderStatusType =
   | 'preparing'
   | 'ready'
 
-export type AdminPaymentStatusType = 'paid' | 'pending' | 'rejected'
+export type AdminPaymentStatusType = 'paid' | 'pending' | 'rejected' | 'refunded'
+// What an administrator may set by hand. A reversal is never one of these: it only ever
+// arrives from the provider, through the reconciliation aggregate.
+export type AdminManualPaymentStatusType = Exclude<AdminPaymentStatusType, 'refunded'>
 export type AdminPaymentReconciliationStatusType =
   | 'approved'
   | 'cancelled'
@@ -17,6 +20,7 @@ export type AdminPaymentReconciliationStatusType =
   | 'manual_review'
   | 'pending'
   | 'rejected'
+  | 'reversed'
 export type AdminOrderActionType =
   | 'confirmPayment'
   | 'confirmOrder'

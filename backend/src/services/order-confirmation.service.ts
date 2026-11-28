@@ -1,10 +1,10 @@
 import type { IOrderRepository } from '../repositories/orders.repository.js'
 import type { IPaymentCheckoutRepository, LatestPaymentAttempt, ResumablePaymentAttempt } from '../repositories/payment-checkout.repository.js'
-import type { IPublicOrderConfirmationDto } from '../types/orders.js'
+import type { IPublicOrderConfirmationDto, PaymentStatusType } from '../types/orders.js'
 import type { IStorageUrlService } from '../types/storage.js'
 
 function mapPaymentStatus(
-  persistedStatus: 'paid' | 'pending' | 'rejected',
+  persistedStatus: PaymentStatusType,
   latestAttempt: LatestPaymentAttempt | null,
 ): IPublicOrderConfirmationDto['paymentStatus'] {
   if (latestAttempt === null) return persistedStatus

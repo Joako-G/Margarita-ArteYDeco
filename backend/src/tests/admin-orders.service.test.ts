@@ -382,3 +382,40 @@ describe('AdminOrderService', () => {
     expect(result).toMatchObject({ order: { status: 'cancelled' }, stockRestored: true })
   })
 })
+
+describe('a reversed payment blocks fulfillment', () => {
+  it.each(['confirmOrder', 'startPreparing', 'markReady', 'markPickedUp', 'markDelivered'] as const)(
+    'refuses %s once the payment was refunded', async (action) => {
+      const order: IAdminOrderRecord = {
+        ...ORDER,
+        inventoryAllocationActive: true,
+        paymentMethod: 'mercado_pago',
+        paymentReconciliationStatus: 'reversed',
+        paymentStatus: 'refunded',
+      }
+      const repository = createRepository({ findById: vi.fn().mockResolvedValue(order) })
+      const service = new AdminOrderService(repository, createSettingsRepository(), logger)
+
+      await expect(service.executeAction(order.id, {
+        action, expectedUpdatedAt: order.updatedAt,
+      }, ACTOR_ID)).rejects.toMatchObject({ code: 'ORDER_ACTION_NOT_ALLOWED' })
+      expect(repository.transition).not.toHaveBeenCalled()
+    },
+  )
+})
+
+describe('a reversed transfer payment blocks fulfillment too', () => {
+  // Mercado Pago orders are already held back by getAvailableActions when they are not paid,
+  // so this is the case that actually exercises the reversal guard: a transfer order is
+  // otherwise free to be confirmed.
+  it('refuses confirmOrder on a refunded transfer order', async () => {
+    const order: IAdminOrderRecord = { ...ORDER, paymentMethod: 'bank_transfer', paymentStatus: 'refunded' }
+    const repository = createRepository({ findById: vi.fn().mockResolvedValue(order) })
+    const service = new AdminOrderService(repository, createSettingsRepository(), logger)
+
+    await expect(service.executeAction(order.id, {
+      action: 'confirmOrder', expectedUpdatedAt: order.updatedAt,
+    }, ACTOR_ID)).rejects.toMatchObject({ code: 'ORDER_ACTION_NOT_ALLOWED' })
+    expect(repository.transition).not.toHaveBeenCalled()
+  })
+})

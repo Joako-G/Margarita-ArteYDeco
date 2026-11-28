@@ -6,7 +6,7 @@ import { normalizePhone } from '../schemas/orders.schema.js'
 import type {
   AdminOrderActionType,
   AdminOrderStatusType,
-  AdminPaymentStatusType,
+  AdminManualPaymentStatusType,
   IAdminOrderActionRequest,
   IAdminOrderCancellationRequest,
   IAdminOrderDetailDto,
@@ -18,7 +18,7 @@ import type {
 import { AppError } from '../utils/app-error.js'
 
 interface IOrderTransition {
-  paymentStatus: AdminPaymentStatusType
+  paymentStatus: AdminManualPaymentStatusType
   status: AdminOrderStatusType
 }
 
@@ -63,6 +63,10 @@ function deriveTransition(
   action: AdminOrderActionType,
 ): IOrderTransition | null {
   if (!getAvailableActions(order).includes(action)) return null
+  // A reversed payment blocks every transition: the money went back, so nothing here may
+  // advance the order or carry 'refunded' forward as if it were a payment an admin chose.
+  // Cancelling the order stays available through its own path.
+  if (order.paymentStatus === 'refunded') return null
 
   switch (action) {
     case 'confirmOrder': return { paymentStatus: order.paymentStatus, status: 'confirmed' }

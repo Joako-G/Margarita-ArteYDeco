@@ -109,7 +109,7 @@ type IOrderDatabaseRow = {
   notes: string | null
   order_number: string
   payment_method: 'bank_transfer' | 'cash' | 'mercado_pago'
-  payment_status: 'paid' | 'pending' | 'rejected'
+  payment_status: 'paid' | 'pending' | 'rejected' | 'refunded'
   picked_up_at: string | null
   shipping_address: string | null
   status: 'cancelled' | 'confirmed' | 'delivered' | 'pending' | 'picked_up' | 'preparing' | 'ready'
@@ -274,23 +274,23 @@ export interface IDatabase {
       reconcile_payment_transaction_v1: {
         Args: {
           p_expected_provider_version: number | null
-          p_expected_status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review'
+          p_expected_status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review' | 'reversed'
           p_last_error: string | null
-          p_next_status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review'
+          p_next_status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review' | 'reversed'
           p_provider_status: string
           p_provider_updated_at: string | null
           p_provider_version: number | null
           p_review_required: boolean
           p_transaction_id: string
         }
-        Returns: { aggregate_status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review'; transition_applied: boolean }[]
+        Returns: { aggregate_status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review' | 'reversed'; transition_applied: boolean }[]
       }
       transition_payment_attempt_v2: {
         Args: {
           p_attempt_id: string
           p_expected_provider_version: number | null
-          p_expected_status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review'
-          p_next_status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review'
+          p_expected_status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review' | 'reversed'
+          p_next_status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review' | 'reversed'
           p_provider_status: string
           p_provider_updated_at: string | null
           p_provider_version: number | null
@@ -417,7 +417,7 @@ export interface IDatabase {
          provider_version: number | null
         provider_status: string | null
         reservation_expires_at: string
-         status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review'
+         status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review' | 'reversed'
         updated_at: string
       }>
       payment_transactions: IReadOnlyTable<{
@@ -435,7 +435,7 @@ export interface IDatabase {
         provider_updated_at: string | null
         provider_version: number | null
         review_required: boolean
-        status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review'
+        status: 'pending' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review' | 'reversed'
         updated_at: string
       }>
       payment_inbox: IReadOnlyTable<{

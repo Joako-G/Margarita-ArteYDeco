@@ -1,8 +1,8 @@
 export type PaymentMethodType = 'bank_transfer' | 'cash' | 'mercado_pago'
 export type OrderCreationPaymentMethodType = 'bank_transfer' | 'cash'
 export type PublicPaymentMethodType = 'cash' | 'transfer' | 'mercado_pago'
-export type PaymentStatusType = 'paid' | 'pending' | 'rejected'
-export type PublicPaymentStatusType = PaymentStatusType | 'in_process' | 'approved' | 'expired' | 'manual_review'
+export type PaymentStatusType = 'paid' | 'pending' | 'rejected' | 'refunded'
+export type PublicPaymentStatusType = PaymentStatusType | 'in_process' | 'approved' | 'expired' | 'manual_review' | 'reversed'
 export type DeliveryMethodType = 'pickup' | 'shipping'
 
 export interface ICreateOrderInput {

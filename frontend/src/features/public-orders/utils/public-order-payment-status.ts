@@ -47,6 +47,15 @@ export function getPublicPaymentStatusDetails(
       }
     case 'rejected':
       return { description: 'El pago fue rechazado.', label: 'Pago rechazado', variant: 'error' }
+    // Without an explicit case a reversal falls into the default branch below and reads as
+    // "Pago pendiente", which tells the customer the opposite of what happened.
+    case 'refunded':
+    case 'reversed':
+      return {
+        description: 'El pago fue devuelto. Si tenés dudas, escribinos.',
+        label: 'Pago devuelto',
+        variant: 'error',
+      }
     case 'in_process':
       return {
         description: 'Mercado Pago todavía está procesando el pago. Estamos verificando el resultado.',

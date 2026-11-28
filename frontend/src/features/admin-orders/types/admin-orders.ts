@@ -2,7 +2,7 @@ import type { OrderStatusType } from '@/shared/utils/order-status'
 
 export type AdminPaymentMethodType = 'bank_transfer' | 'cash' | 'mercado_pago'
 export type AdminDeliveryMethodType = 'pickup' | 'shipping'
-export type AdminPaymentStatusType = 'paid' | 'pending' | 'rejected'
+export type AdminPaymentStatusType = 'paid' | 'pending' | 'rejected' | 'refunded'
 export type AdminPaymentReconciliationStatusType =
   | 'approved'
   | 'cancelled'
@@ -11,6 +11,7 @@ export type AdminPaymentReconciliationStatusType =
   | 'manual_review'
   | 'pending'
   | 'rejected'
+  | 'reversed'
 
 export interface IAdminPaymentAuditEvent {
   actor: string

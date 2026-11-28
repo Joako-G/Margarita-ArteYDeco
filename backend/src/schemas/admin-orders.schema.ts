@@ -10,7 +10,7 @@ const orderStatusSchema = z.enum([
   'ready',
 ])
 const paymentMethodSchema = z.enum(['bank_transfer', 'cash', 'mercado_pago'])
-const paymentStatusSchema = z.enum(['paid', 'pending', 'rejected'])
+const paymentStatusSchema = z.enum(['paid', 'pending', 'refunded', 'rejected'])
 const paymentReconciliationStatusSchema = z.enum([
   'approved',
   'cancelled',
@@ -18,13 +18,14 @@ const paymentReconciliationStatusSchema = z.enum([
   'manual_review',
   'pending',
   'rejected',
+  'reversed',
 ])
 
 export const adminOrderFiltersSchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(10),
   paymentMethod: z.enum(['all', 'bank_transfer', 'cash', 'mercado_pago']).default('all'),
-  paymentStatus: z.enum(['all', 'paid', 'pending', 'rejected']).default('all'),
+  paymentStatus: z.enum(['all', 'paid', 'pending', 'refunded', 'rejected']).default('all'),
   search: z.string().trim().min(2).max(80).optional(),
   sort: z.enum(['newest', 'oldest', 'totalAsc', 'totalDesc']).default('newest'),
   status: z.enum([

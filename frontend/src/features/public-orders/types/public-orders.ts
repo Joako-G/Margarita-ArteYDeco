@@ -8,7 +8,7 @@ export type OrderStatusType =
   | 'picked_up'
   | 'preparing'
   | 'ready'
-export type PaymentStatusType = 'paid' | 'pending' | 'in_process' | 'rejected' | 'approved' | 'expired' | 'manual_review'
+export type PaymentStatusType = 'paid' | 'pending' | 'in_process' | 'rejected' | 'approved' | 'expired' | 'manual_review' | 'refunded' | 'reversed'
 
 export interface IOrderTotals {
   discount: number

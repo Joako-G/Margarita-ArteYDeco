@@ -305,3 +305,51 @@ test('insufficient-stock late approval audits same-status manual review as a pro
     }
   }
 })
+
+const reversalEnumMigration = await readFile(
+  new URL('../migrations/202611280001_payment_reversal_enum_values.sql', import.meta.url), 'utf8',
+)
+const reversalMigration = await readFile(
+  new URL('../migrations/202611280002_payment_reversal_aggregate.sql', import.meta.url), 'utf8',
+)
+
+test('reversal enum values are added outside any transaction block', () => {
+  // `alter type ... add value` cannot run in the transaction that consumes the new value,
+  // which is why the aggregate that uses them lives in a separate migration.
+  assert.match(reversalEnumMigration, /alter type public\.payment_attempt_status add value if not exists 'reversed';/)
+  assert.match(reversalEnumMigration, /alter type public\.payment_status add value if not exists 'refunded';/)
+  assert.doesNotMatch(reversalEnumMigration, /^\s*(begin|commit)\s*;/im)
+  assert.doesNotMatch(reversalEnumMigration, /create or replace function/i)
+})
+
+test('only a provider-confirmed reversal passes the terminal payment-status guard', () => {
+  const body = functionBodyFrom(reversalMigration, 'validate_order_change')
+  assert.match(body, /v_is_payment_reversal boolean := new\.payment_method = 'mercado_pago'/)
+  assert.match(body, /coalesce\(current_setting\('margarita\.payment_reversal', true\), '0'\) = '1'/)
+  // Narrow on both ends: only paid -> refunded, and never alongside an order status change.
+  assert.match(body, /old\.payment_status = 'paid' and new\.payment_status = 'refunded'/)
+  assert.match(body, /and new\.status = old\.status;/)
+  assert.match(body, /and not v_is_payment_reversal then\s*\r?\n\s*raise exception using errcode = '23514', message = 'Terminal payment status cannot be changed';/)
+})
+
+test('the aggregate admits a reversal without weakening the guard for anything else', () => {
+  const body = functionBodyFrom(reversalMigration, 'reconcile_payment_attempt_aggregate_v2')
+  assert.match(body, /coalesce\(bool_or\(pt\.status = 'reversed'\), false\)/)
+  // A confirmed reversal outranks review, so it is decided before the manual_review branch.
+  assert.match(body, /if v_has_reversal then v_aggregate := 'reversed';\s*\r?\n\s*elsif v_has_review or v_approved_amount > v_order\.total then v_aggregate := 'manual_review';/)
+  // The approved attempt stays protected for every cause except a reversal.
+  assert.match(body, /where id = v_attempt\.id and \(status <> 'approved' or v_aggregate = 'reversed'\);/)
+  // The pre-existing pending/rejected rule is untouched.
+  assert.match(body, /if v_aggregate in \('pending', 'rejected'\) and v_order\.payment_status <> 'paid' then/)
+  // Only a reversal reaches refunded, and only behind its own flag.
+  assert.match(body, /if v_aggregate = 'reversed' and v_order\.payment_status = 'paid' then/)
+  assert.match(body, /set_config\('margarita\.payment_reversal', '1', true\);\s*\r?\n\s*update public\.orders set payment_status = 'refunded' where id = v_order\.id;\s*\r?\n\s*perform set_config\('margarita\.payment_reversal', '0', true\);/)
+})
+
+test('the reversal migration neither drops objects nor touches rows', () => {
+  assert.doesNotMatch(reversalMigration, /drop (function|table|type|trigger)/i)
+  assert.doesNotMatch(reversalMigration, /delete from|truncate/i)
+  assert.doesNotMatch(reversalMigration, /pg_get_functiondef|disable trigger|session_replication_role/i)
+  assert.match(reversalMigration, /^begin;/m)
+  assert.match(reversalMigration, /^commit;/m)
+})
