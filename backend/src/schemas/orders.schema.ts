@@ -17,7 +17,7 @@ const itemSchema = z.strictObject({
 
 export const deliveryMethodSchema = z.enum(['pickup', 'shipping'])
 export const persistedPaymentMethodSchema = z.enum(['bank_transfer', 'cash', 'mercado_pago'])
-export const paymentStatusSchema = z.enum(['paid', 'pending', 'rejected'])
+export const paymentStatusSchema = z.enum(['paid', 'pending', 'refunded', 'rejected'])
 
 export const createOrderBodySchema = z.strictObject({
   customer: customerSchema,

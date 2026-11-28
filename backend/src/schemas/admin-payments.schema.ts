@@ -12,6 +12,7 @@ export const adminPaymentReconciliationFiltersSchema = z.strictObject({
     'manual_review',
     'pending',
     'rejected',
+    'reversed',
   ]).default('all'),
 })
 
