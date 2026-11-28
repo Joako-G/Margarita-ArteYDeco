@@ -94,7 +94,7 @@ export interface ResumablePaymentAttempt {
 
 export interface LatestPaymentAttempt {
   reservationExpiresAt: Date
-  status: 'pending' | 'in_process' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review'
+  status: 'pending' | 'in_process' | 'approved' | 'rejected' | 'expired' | 'cancelled' | 'manual_review' | 'reversed'
 }
 
 function resolveLatestAttemptStatus(

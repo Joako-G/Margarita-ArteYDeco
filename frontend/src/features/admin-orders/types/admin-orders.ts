@@ -11,6 +11,7 @@ export type AdminPaymentReconciliationStatusType =
   | 'manual_review'
   | 'pending'
   | 'rejected'
+  | 'reversed'
 
 export interface IAdminPaymentAuditEvent {
   actor: string

@@ -1,7 +1,7 @@
 export type PaymentProviderEnvironment = 'sandbox' | 'production'
 export type PaymentTypeId = 'account_money' | 'debit_card'
 export type PaymentOperation = 'create_preference' | 'get_payment' | 'get_preference'
-export type ReconciledPaymentState = 'pending' | 'in_process' | 'approved' | 'rejected' | 'expired' | 'manual_review'
+export type ReconciledPaymentState = 'pending' | 'in_process' | 'approved' | 'rejected' | 'expired' | 'manual_review' | 'reversed'
 
 export interface CreatePaymentOrder {
   amount: number

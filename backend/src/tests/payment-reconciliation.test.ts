@@ -585,3 +585,36 @@ describe('payment still unresolved after the reservation expired', () => {
     expect(transitionProviderTransaction).toHaveBeenCalledWith(expect.anything(), expect.anything(), true, 'La transacción no coincide con el pedido')
   })
 })
+
+describe('provider-confirmed reversal', () => {
+  it.each(['refunded', 'charged_back'] as const)('moves an approved attempt to reversed when the provider reports %s', async (providerStatus) => {
+    const { provider, repository, service } = create('approved')
+    vi.mocked(provider.getPayment).mockResolvedValue(payment({ status: providerStatus, version: 3 }))
+
+    const result = await service.reconcile('attempt-1')
+
+    expect(result.status).toBe('reversed')
+    expect(repository.transition).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: 'reversed' }))
+  })
+
+  it('keeps an unrecognised provider status in manual review rather than treating it as a reversal', async () => {
+    const { provider, repository, service } = create('approved')
+    vi.mocked(provider.getPayment).mockResolvedValue(payment({ status: 'in_mediation', version: 3 }))
+
+    const result = await service.reconcile('attempt-1')
+
+    expect(result.status).toBe('manual_review')
+    expect(repository.transition).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: 'manual_review' }))
+  })
+
+  it('does not let an approved payment downgrade an attempt that is already reversed', async () => {
+    const { provider, repository, service } = create('approved')
+    vi.mocked(repository.findAttempt).mockResolvedValue({ amount: 1500, currency: 'ARS', externalReference: 'ORD-1', id: 'attempt-1', orderId: 'order-1', providerPreferenceId: 'preference-1', providerPaymentId: 'payment-1', providerVersion: 2, status: 'reversed' })
+    vi.mocked(provider.getPayment).mockResolvedValue(payment({ status: 'approved', version: 3 }))
+
+    const result = await service.reconcile('attempt-1')
+
+    expect(result.status).toBe('reversed')
+    expect(result.transition).toBe('stale')
+  })
+})

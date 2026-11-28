@@ -31,6 +31,9 @@ const stateRank: Record<ReconciledPaymentState, number> = {
   expired: 2,
   approved: 3,
   manual_review: 4,
+  // A reversal is the provider's own confirmation that the money went back, so it outranks
+  // review: once an attempt is reversed, a later approved snapshot must not revive it.
+  reversed: 5,
 }
 
 function normalizeProviderState(status: string): ReconciledPaymentState {
@@ -41,6 +44,11 @@ function normalizeProviderState(status: string): ReconciledPaymentState {
     case 'rejected': return 'rejected'
     case 'expired':
     case 'cancelled': return 'expired'
+    // A reversal is a fact the provider confirmed; an unrecognised status is uncertainty.
+    // They used to share the default branch, which is why a refund could not be told apart
+    // from noise and the aggregate guards refused to act on it.
+    case 'refunded':
+    case 'charged_back': return 'reversed'
     default: return 'manual_review'
   }
 }

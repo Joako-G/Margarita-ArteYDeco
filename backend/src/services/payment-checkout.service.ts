@@ -28,7 +28,7 @@ export interface PaymentStatusResult {
   nextAction: 'contact_support' | 'recover' | 'refresh' | 'view_order'
   orderNumber: string
   reservationExpiresAt: Date
-  status: 'approved' | 'expired' | 'manual-review' | 'pending' | 'rejected'
+  status: 'approved' | 'expired' | 'manual-review' | 'pending' | 'rejected' | 'reversed'
 }
 
 function fingerprint(request: PaymentCheckoutRequest): string {
@@ -189,7 +189,9 @@ export class PaymentCheckoutService implements IPaymentCheckoutService {
         : attempt.status === 'in_process' ? 'pending' : attempt.status
 
     return {
-      nextAction: status === 'approved' ? 'view_order' : status === 'manual-review' ? 'contact_support' : status === 'expired' ? 'recover' : 'refresh',
+      // A reversal is settled, not in flight: refreshing would never change it, so the
+      // customer is pointed at the shop the same way a manual review is.
+      nextAction: status === 'approved' ? 'view_order' : status === 'manual-review' || status === 'reversed' ? 'contact_support' : status === 'expired' ? 'recover' : 'refresh',
       orderNumber,
       reservationExpiresAt: attempt.reservationExpiresAt,
       status,

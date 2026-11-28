@@ -17,6 +17,7 @@ export type AdminPaymentReconciliationStatusType =
   | 'manual_review'
   | 'pending'
   | 'rejected'
+  | 'reversed'
 export type AdminOrderActionType =
   | 'confirmPayment'
   | 'confirmOrder'
