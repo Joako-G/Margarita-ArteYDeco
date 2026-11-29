@@ -146,7 +146,7 @@ export function RecoverOrderPage() {
               <Input
                 autoComplete="tel"
                 error={form.formState.errors.phone?.message}
-                helpText="Ingresá solo números, con código de área."
+                helpText="Ingresá solo números, con código de área y sin el 0 ni el 15, igual que en la compra. Por ejemplo: 3885123456."
                 inputMode="numeric"
                 label="Celular utilizado en la compra"
                 maxLength={15}

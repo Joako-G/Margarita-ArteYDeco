@@ -50,7 +50,7 @@ export function CheckoutForm({
         <Input
           autoComplete="tel"
           error={errors.phone?.message}
-          helpText="Ingresá solo números, con código de área. Por ejemplo: 1123456789."
+          helpText="Ingresá solo números, con código de área y sin el 0 ni el 15. Por ejemplo: 3885123456."
           inputMode="numeric"
           label="Celular"
           maxLength={15}
