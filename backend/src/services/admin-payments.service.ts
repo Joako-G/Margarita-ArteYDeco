@@ -13,6 +13,13 @@ import type {
 } from '../types/admin-payments.js'
 import { AppError } from '../utils/app-error.js'
 
+// Syncing re-reads the payment from the provider and reconciles whatever it reports, so it
+// is safe to offer wherever the provider can still have the newer truth. 'approved' belongs
+// here: an approved payment is exactly the one that can later be refunded or charged back,
+// and without it a missed reversal notification leaves the attempt stuck as approved with no
+// way for an administrator to pull the provider's current state.
+const SYNCABLE_STATUSES: readonly string[] = ['approved', 'manual_review', 'pending']
+
 export interface IAdminPaymentService {
   list(filters: IAdminPaymentReconciliationFilters): Promise<IAdminPaymentReconciliationDto>
   retry(attemptId: string, actorProfileId: string): Promise<void>
@@ -37,7 +44,7 @@ export class AdminPaymentService implements IAdminPaymentService {
       auditTimeline: audit.get(item.id) ?? [],
       canRetry: ['dead_letter', 'manual_review'].includes(item.status),
       canReview: ['dead_letter', 'manual_review'].includes(item.status),
-      canSync: ['pending', 'manual_review'].includes(item.status),
+      canSync: SYNCABLE_STATUSES.includes(item.status),
       createdAt: item.createdAt,
       currency: item.currency,
       id: item.id,
@@ -79,7 +86,7 @@ export class AdminPaymentService implements IAdminPaymentService {
 
   public async sync(attemptId: string, actorProfileId: string): Promise<{ auditRecorded: boolean }> {
     const attempt = await this.requireAttempt(attemptId)
-    if (!['pending', 'manual_review'].includes(attempt.status)) {
+    if (!SYNCABLE_STATUSES.includes(attempt.status)) {
       throw new AppError(409, 'La sincronización no está disponible para este estado', 'PAYMENT_SYNC_NOT_ALLOWED')
     }
     await this.reconciliation.reconcile(attemptId)

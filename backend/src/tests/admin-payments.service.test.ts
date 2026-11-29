@@ -119,13 +119,17 @@ describe('AdminPaymentService', () => {
     expect(recordSync).toHaveBeenCalledWith(ATTEMPT.id, 'actor-1')
   })
 
-  it('keeps synchronization restricted to pending and manual review states', async () => {
-    const { service } = createService({
-      findAttempt: vi.fn().mockResolvedValue({ ...ATTEMPT, status: 'approved' }),
-    })
+  // 'approved' was added to the syncable states so a reversal the provider reported but we
+  // never received can still be pulled in. Synchronisation stays closed everywhere else.
+  it.each(['expired', 'cancelled', 'rejected', 'dead_letter'] as const)(
+    'keeps synchronization closed for %s', async (status) => {
+      const { service } = createService({
+        findAttempt: vi.fn().mockResolvedValue({ ...ATTEMPT, status }),
+      })
 
-    await expect(service.sync(ATTEMPT.id, 'actor-1')).rejects.toMatchObject({ code: 'PAYMENT_SYNC_NOT_ALLOWED' })
-  })
+      await expect(service.sync(ATTEMPT.id, 'actor-1')).rejects.toMatchObject({ code: 'PAYMENT_SYNC_NOT_ALLOWED' })
+    },
+  )
 
   it.each([
     ['retry', async (service: AdminPaymentService): Promise<void> => service.retry(ATTEMPT.id, 'actor-1')],
@@ -147,5 +151,33 @@ describe('AdminPaymentService', () => {
     const { service } = createService({ findAttempt: vi.fn().mockResolvedValue({ ...ATTEMPT, status: 'approved' }) })
 
     await expect(service.retry(ATTEMPT.id, 'actor-1')).rejects.toMatchObject({ code: 'PAYMENT_RETRY_NOT_ALLOWED' })
+  })
+})
+
+describe('an approved attempt can still be synced', () => {
+  // An approved payment is exactly the one that can later be refunded or charged back.
+  // Without this, a missed reversal notification leaves the attempt stuck as approved and
+  // the admin has no way to pull the provider's current truth.
+  it('offers sync on an approved attempt', async () => {
+    const attempt = { ...ATTEMPT, status: 'approved' as const }
+    const { service } = createService({
+      findAttempt: vi.fn().mockResolvedValue(attempt),
+      findPage: vi.fn().mockResolvedValue({ items: [attempt], totalItems: 1 }),
+    })
+
+    const listed = (await service.list({ page: 1, pageSize: 10, status: 'all' })).items[0]
+
+    expect(listed?.canSync).toBe(true)
+    expect(listed?.canRetry).toBe(false)
+    expect(listed?.canReview).toBe(false)
+  })
+
+  it('runs the reconciliation for an approved attempt', async () => {
+    const attempt = { ...ATTEMPT, status: 'approved' as const }
+    const { reconciliation, service } = createService({ findAttempt: vi.fn().mockResolvedValue(attempt) })
+
+    await service.sync(attempt.id, 'actor-1')
+
+    expect(reconciliation.reconcile).toHaveBeenCalledWith(attempt.id)
   })
 })
